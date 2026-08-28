@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Repertorio">
+<meta name="apple-mobile-web-app-title" content="Cancionero">
 <meta name="theme-color" content="#0A2E22">
-<title>Repertorio de Navidad</title>
+<title>Cancionero de Navidad</title>
 <style>
   :root{
     --pino: #0A2E22;
@@ -168,15 +168,11 @@
     flex:1; overflow-y:auto;
     background: var(--carta); color: var(--tinta);
     border-radius: var(--r); padding:16px;
-    font-size:17px; line-height:1.9; white-space:pre-wrap;
+    font-size:17px; line-height:1.45;
     -webkit-overflow-scrolling: touch;
   }
-  .line{ display:block; }
-  .practice-controls{
-    display:flex; gap:7px; margin-top:10px; flex-shrink:0;
-    font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;
-  }
-  .line{ padding:1px 5px; border-radius:5px; margin: 0 -5px; }
+  .line{ display:block; padding:3px 6px; border-radius:5px; margin:0 -6px; }
+  .line.esp{ height:12px; padding:0; }
   .line.mk-verde{ background: rgba(22,140,70,0.28); box-shadow: inset 3px 0 0 #128A46; }
   .line.mk-amarillo{ background: rgba(242,194,48,0.38); box-shadow: inset 3px 0 0 #C99A00; }
   .line.mk-rojo{ background: rgba(212,20,46,0.24); box-shadow: inset 3px 0 0 #D4142E; }
@@ -189,18 +185,13 @@
   .legend i{ width:12px; height:12px; border-radius:3px; display:inline-block; }
   .card-flags{ display:flex; gap:4px; margin-top:5px; }
   .flag{ width:9px; height:9px; border-radius:2px; }
-  .practice-controls button{
-    flex:1; font-size:12px; padding:11px 4px; border:none;
-    border-radius:9px; background: var(--carmin); color:#fff;
-    font-weight:600; cursor:pointer;
-  }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="eyebrow">Concierto de Navidad</div>
-    <h1>Mi <em>Repertorio</em></h1>
+    <h1>Mi <em>Cancionero</em></h1>
   </header>
 
   <div class="progress-wrap">
@@ -213,7 +204,7 @@
   <div class="add-song" id="addForm">
     <input type="text" id="newTitle" placeholder="Título de la canción">
     <textarea id="newLyrics" placeholder="Pega aquí la letra completa"></textarea>
-    <button class="btn-save" onclick="addSong()">Guardar en el repertorio</button>
+    <button class="btn-save" onclick="addSong()">Guardar en el cancionero</button>
   </div>
 
   <div id="songList"></div>
@@ -296,7 +287,7 @@ function flagsHtml(s){
 function render(){
   const list = document.getElementById('songList');
   if(!songs.length){
-    list.innerHTML = '<div class="empty">Tu repertorio está vacío. Agrega tu primera canción para empezar a repasar.</div>';
+    list.innerHTML = '<div class="empty">Tu cancionero está vacío. Agrega tu primera canción para empezar a repasar.</div>';
   } else {
     list.innerHTML = songs.map(s => `
       <div class="song-card ${s.confidence>=3?'listo':''}">
@@ -361,9 +352,11 @@ function renderPractice(){
   if(currentMode === 'mark'){
     view.innerHTML = lines.map((l,i) => l.trim()
       ? `<span class="line ${mk(i)}" onclick="cycleMark(${i})">${esc(l)}</span>`
-      : `<span class="line">&nbsp;</span>`).join('\n');
+      : `<span class="line esp"></span>`).join('');
   } else {
-    view.innerHTML = lines.map((l,i) => `<span class="line ${mk(i)}">${esc(l)||'&nbsp;'}</span>`).join('\n');
+    view.innerHTML = lines.map((l,i) => l.trim()
+      ? `<span class="line ${mk(i)}">${esc(l)}</span>`
+      : `<span class="line esp"></span>`).join('');
   }
   view.scrollTop = 0;
 }
