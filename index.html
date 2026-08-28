@@ -172,13 +172,6 @@
     -webkit-overflow-scrolling: touch;
   }
   .line{ display:block; }
-  .line.hidden-line{ color:transparent; background: rgba(36,26,16,0.10); border-radius:4px; }
-  .line.hidden-line.revealed{ color:inherit; background:transparent; }
-  .blank{
-    display:inline-block; min-width:3em;
-    border-bottom:2px dotted var(--carmin); color:transparent;
-  }
-  .blank.shown{ color:inherit; border-bottom:none; }
   .practice-controls{
     display:flex; gap:7px; margin-top:10px; flex-shrink:0;
     font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;
@@ -233,8 +226,6 @@
   </div>
   <div class="mode-tabs">
     <button class="mode-tab active" id="tabRead" onclick="setMode('read')">Leer</button>
-    <button class="mode-tab" id="tabLine" onclick="setMode('line')">Tapar líneas</button>
-    <button class="mode-tab" id="tabBlank" onclick="setMode('blank')">Huecos</button>
     <button class="mode-tab" id="tabMark" onclick="setMode('mark')">Marcar</button>
   </div>
   <div class="lyrics-view" id="lyricsView"></div>
@@ -242,10 +233,6 @@
     <span><i style="background:#128A46"></i> Yo canto</span>
     <span><i style="background:#F2C230"></i> Con el coro</span>
     <span><i style="background:#D4142E"></i> No canto</span>
-  </div>
-  <div class="practice-controls">
-    <button onclick="revealAll()">Mostrar todo</button>
-    <button onclick="hideAll()">Ocultar todo</button>
   </div>
 </div>
 
@@ -347,8 +334,6 @@ function closePractice(){
 function setMode(m){ currentMode = m; updateTabs(); renderPractice(); }
 function updateTabs(){
   document.getElementById('tabRead').classList.toggle('active', currentMode==='read');
-  document.getElementById('tabLine').classList.toggle('active', currentMode==='line');
-  document.getElementById('tabBlank').classList.toggle('active', currentMode==='blank');
   document.getElementById('tabMark').classList.toggle('active', currentMode==='mark');
   document.getElementById('legend').style.display = (currentMode==='mark') ? 'flex' : 'none';
 }
@@ -377,33 +362,11 @@ function renderPractice(){
     view.innerHTML = lines.map((l,i) => l.trim()
       ? `<span class="line ${mk(i)}" onclick="cycleMark(${i})">${esc(l)}</span>`
       : `<span class="line">&nbsp;</span>`).join('\n');
-  } else if(currentMode === 'read'){
-    view.innerHTML = lines.map((l,i) => `<span class="line ${mk(i)}">${esc(l)||'&nbsp;'}</span>`).join('\n');
-  } else if(currentMode === 'line'){
-    view.innerHTML = lines.map((l,i) => l.trim()
-      ? `<span class="line hidden-line ${mk(i)}" onclick="this.classList.toggle('revealed')">${esc(l)}</span>`
-      : `<span class="line">&nbsp;</span>`).join('\n');
   } else {
-    view.innerHTML = lines.map((l,i) => {
-      if(!l.trim()) return `<span class="line">&nbsp;</span>`;
-      const out = l.split(' ').map((w,i) =>
-        (w.length>2 && i%3===0)
-          ? `<span class="blank" onclick="this.classList.toggle('shown')">${esc(w)}</span>`
-          : esc(w)).join(' ');
-      return `<span class="line ${mk(i)}">${out}</span>`;
-    }).join('\n');
+    view.innerHTML = lines.map((l,i) => `<span class="line ${mk(i)}">${esc(l)||'&nbsp;'}</span>`).join('\n');
   }
   view.scrollTop = 0;
 }
-function revealAll(){
-  document.querySelectorAll('.hidden-line').forEach(e=>e.classList.add('revealed'));
-  document.querySelectorAll('.blank').forEach(e=>e.classList.add('shown'));
-}
-function hideAll(){
-  document.querySelectorAll('.hidden-line').forEach(e=>e.classList.remove('revealed'));
-  document.querySelectorAll('.blank').forEach(e=>e.classList.remove('shown'));
-}
-
 loadSongs();
 </script>
 </body>
